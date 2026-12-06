@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日投资预期差看板 · 2026-12-06 早间版</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #161922;
+    --muted: #5c6475;
+    --line: #e6e8ef;
+    --gold: #b8860b;
+    --gold-bg: #fdf8ec;
+    --blue: #2557a7;
+    --blue-bg: #eef4fc;
+    --green: #18794e;
+    --amber: #b25e09;
+    --red: #c62828;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 18px 48px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  .meta { font-size: 13px; color: var(--muted); }
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+    background: #ebedf2;
+    padding: 5px;
+    border-radius: 14px;
+  }
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .tab-btn.active {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(22, 25, 34, 0.08);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-gold { background: var(--gold-bg); color: var(--gold); border: 1px solid #f0dfb0; }
+  .badge-pause { background: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; }
+  .badge-ok { background: #ecf7f1; color: var(--green); border: 1px solid #c6ead6; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(22, 25, 34, 0.04);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .card-head h2 { margin: 0; font-size: 20px; }
+  .section { margin-top: 18px; }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+  .advice-box {
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .advice-gold { background: var(--gold-bg); border-left: 4px solid var(--gold); }
+  .advice-stock { background: var(--blue-bg); border-left: 4px solid var(--blue); }
+  .sentinel-bar {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #f6fbf8;
+    border: 1px solid #d5eee0;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .metric {
+    background: #fafbfc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .metric .k { font-size: 12px; color: var(--muted); }
+  .metric .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .col-box {
+    background: #fafbfc;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .col-box h4 { margin: 0 0 8px; font-size: 14px; }
+  .col-box ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .col-box li { margin-bottom: 6px; }
+  .prob-wrap { margin-top: 14px; }
+  .prob-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .prob-bar {
+    display: flex;
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #e5e7eb;
+  }
+  .p-bull { background: var(--green); }
+  .p-flat { background: #9ca3af; }
+  .p-bear { background: var(--red); }
+  .scenarios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .sc {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13.5px;
+    background: #ffffff;
+  }
+  .sc strong { display: block; margin-bottom: 4px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin-top: 8px;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-weight: 600; background: #fafbfc; }
+  details {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 22px;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 15px;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .footer-note {
+    margin-top: 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>每日投资预期差看板</h1>
+      <div class="meta">2026 年 12 月 6 日（周日早间版 · 北京时间 08:00 窗口）｜已对齐 12 月黄金作战图 v1.1</div>
+    </div>
+    <span class="badge badge-gold">周末休市 · 超级周前夕</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('gold', this)">黄金（主看板）</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('stocks', this)">美股四家公司（VRT · POWL · LGN · FPS）</button>
+  </nav>
+
+  <!-- 分页 1：黄金 -->
+  <div id="tab-gold" class="tab-panel active">
+    <section class="card">
+      <div class="card-head">
+        <h2>现货黄金（人工执行）</h2>
+        <span class="badge badge-gold">观望蓄势 · 等 12/10 议息与通胀落地</span>
+      </div>
+
+      <div class="section">
+        <div class="section-title">1. 操作建议</div>
+        <div class="advice-box advice-gold">
+          <strong>周一到周三管住手、继续观望，不提前赌方向。</strong> 12 月 4 日非农爆冷已经给黄金打开了超跌反弹的窗口，但下周四（12 月 10 日）凌晨 3 点美联储议息 + 晚上 9 点半美国 11 月通胀数据连环落地，中间仅隔 18 个半小时，属于典型的“高波动禁区”。等 12 月 9 日早间看板自动弹出《议息+通胀专项应对计划》后，再按靴子落地后的顺势信号人工应对。
+        </div>
+        <div class="sentinel-bar">
+          <span><strong>美股—黄金跨资产哨兵（四池水文模型）：</strong>周末休市，暂无触发 VIX 破 30 或科技/半导体急跌超 5% 熔断事件。</span>
+          <span class="badge badge-ok">未触发熔断</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">2. 事件情况（截至 12 月 4 日美盘收盘与周末最新状态）</div>
+        <p style="margin:0 0 10px;font-size:14.5px;">周末全球贵金属市场休市，暂无新的突发宏观黑天鹅。盘面主线仍锚定在周五刚落地的 11 月非农爆冷（新增就业 -6,000 人、前两月合计下修 7.8 万人、时薪环比降至 +0.2%），叠加 12 月密歇根 1 年期通胀预期回落至 3.5%（10 个月低点）。本周二至周四将迎来年内最密集的“美债拍卖 + 美联储议息 + 11 月通胀”连环考验。</p>
+        <div class="metrics">
+          <div class="metric"><div class="k">现货黄金（周五收盘）</div><div class="v">$3,797 / 盎司</div></div>
+          <div class="metric"><div class="k">美元指数</div><div class="v">104.95（破 105）</div></div>
+          <div class="metric"><div class="k">10 年期美债收益率</div><div class="v">5.02%（降 7bp）</div></div>
+          <div class="metric"><div class="k">12 月加息 25bp 概率</div><div class="v">88%（降自 94%）</div></div>
+          <div class="metric"><div class="k">基金期货净多头</div><div class="v">10.05 万手（低拥挤）</div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">3. 市场现在在预期什么 vs 可能在哪出意外</div>
+        <div class="grid-2">
+          <div class="col-box">
+            <h4>市场现在在预期什么</h4>
+            <ul>
+              <li><strong>美联储大概率“鹰中带稳”加息 25bp</strong>：市场押注 88% 概率加息 25 个基点，50 个基点的极端担忧已被弱非农打消。</li>
+              <li><strong>11 月通胀环比转冷</strong>：主流与预测市场预期 11 月整体通胀环比 -0.1%（同比 3.7%）、核心环比 +0.2%（同比 2.9%）。</li>
+              <li><strong>高利率压制仍在</strong>：市场依然计价 2027 年至少还会再加息两次，10 年期实际利率维持在 2.73%–2.80% 高位。</li>
+            </ul>
+          </div>
+          <div class="col-box">
+            <h4>可能在哪出意外</h4>
+            <ul>
+              <li><strong>利多意外（鸽派惊喜）</strong>：美联储因非农转负而意外按兵不动，或点阵图下调 2027 年加息预期，叠加核心通胀 ≤+0.2%，美债跌破 4.95%。</li>
+              <li><strong>利空意外（二次鹰派冲击）</strong>：通胀环比门槛极低，一旦核心通胀 ≥+0.3% 或点阵图抬升至 4.1% 上方，美债重回 5.10% 上方压制金价。</li>
+              <li><strong>隐藏暗雷</strong>：下周 $1,190 亿美债集中拍卖（周三凌晨 10 年期、周五凌晨 30 年期）若认购遇冷，可能单独推高利率误杀黄金。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="prob-wrap">
+          <div class="prob-label">
+            <span style="color:var(--green)">12/10 议息偏利多 45%</span>
+            <span style="color:var(--muted)">中性拉锯 25%</span>
+            <span style="color:var(--red)">偏利空 30%</span>
+          </div>
+          <div class="prob-bar">
+            <div class="p-bull" style="width:45%"></div>
+            <div class="p-flat" style="width:25%"></div>
+            <div class="p-bear" style="width:30%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">4. 建议原因分析（含关键事件情景切换）</div>
+        <p style="margin:0 0 10px;font-size:14.5px;">目前黄金处于“筹码洗净（基金净多头降至 10 万手附近）+ 年末 80% 历史上涨季节性”与“5% 美债高利率压制”的正面交锋期。非农爆冷让多头拿到第一张好牌，但真正的胜负手在 12 月 10 日。今日暂无明日（T-1）一级事件，<strong>12 月 9 日早 8 点简报将自动附上《FOMC + 11 月通胀专项应对计划》</strong>。</p>
+        <div class="scenarios">
+          <div class="sc">
+            <strong style="color:var(--green)">情景一：鸽派落地 + 通胀温和</strong>
+            10 年期美债有效跌破 4.95% 且美元稳在 104.5 下方 → 确认切入多头占优，12 月 11 日起人工顺势观察跟进。
+          </div>
+          <div class="sc">
+            <strong style="color:var(--amber)">情景二：数据互相打架</strong>
+            议息偏鸽但通胀反弹（或反之），美债在 4.95%–5.10% 间来回拉锯 → 继续观望，不参与无方向震荡。
+          </div>
+          <div class="sc">
+            <strong style="color:var(--red)">情景三：鹰派点阵图 + 通胀超预期</strong>
+            10 年期美债站稳 5.10% 上方且美元重上 105.5 → 多头逻辑暂缓，坚决防守不逆势硬扛。
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 分页 2：美股四家公司 -->
+  <div id="tab-stocks" class="tab-panel">
+    <section class="card">
+      <div class="card-head">
+        <h2>美股四家公司（VRT · POWL · LGN · FPS）</h2>
+        <span class="badge badge-pause">停用买入建议 · 只看不买</span>
+      </div>
+
+      <div class="section">
+        <div class="section-title">1. 操作建议</div>
+        <div class="advice-box advice-stock">
+          <strong>继续严格执行“只看不买”，保持观望。</strong> 四家公司基本面订单都很硬，但当前 10 年期美债收益率仍在 5.02% 高位，高估值与次新成长股（尤其是 FPS）对利率极度敏感。等下周四美联储议息与 11 月通胀落地、确认长端美债能否回落到 5% 下方后再做中线评估。
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">2. 事件情况（周末最新公告与近期核心进展）</div>
+        <p style="margin:0 0 8px;font-size:14.5px;">周末美股休市，四家公司均无新增 SEC 重大申报或监管突发公告。四家同属 AI 数据中心电力、液冷与配电基础设施主线，近期各自核心状态如下：</p>
+        <table>
+          <thead>
+            <tr><th>代码与公司</th><th>近期最新公告 / 基本面状态</th><th>近期日历节点</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>VRT</strong><br>Vertiv</td><td>三季报高增（营收 +61%、有机订单增超 100%），年度股息大幅上调 60% 至 $0.40/股。</td><td>12 月 17 日派发季度股息 $0.10</td></tr>
+            <tr><td><strong>POWL</strong><br>Powell Ind.</td><td>2026 财年期末积压订单达 $27 亿（同比 +96%），订单出货比 2.0 倍，产线持续扩建。</td><td>12 月 16 日派发季度股息 $0.09</td></tr>
+            <tr><td><strong>LGN</strong><br>Legence</td><td>11 月 12 日三季报创纪录（营收 $13.1 亿 +85%，积压订单 $59 亿 +92%），获批 $1.5 亿回购。</td><td>暂无 12 月新财报节点</td></tr>
+            <tr><td><strong>FPS</strong><br>Forgent Power</td><td>11 月 12 日一季报超预期并上调全年指引，11 月中下旬 CEO 与董事曾在二级市场自掏腰包增持；但周五受高利率与波动压制单日回调 7.85%。</td><td>2027 年 1 月 28 日年度股东大会</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section">
+        <div class="section-title">3. 市场现在在预期什么 vs 可能在哪出意外</div>
+        <div class="grid-2">
+          <div class="col-box">
+            <h4>市场现在在预期什么</h4>
+            <ul>
+              <li><strong>AI 算力电力需求依然强劲</strong>：四家在手订单均创历史新高，市场并不怀疑短期业绩兑现能力。</li>
+              <li><strong>估值受制于 5% 无风险利率</strong>：只要 10 年期美债钉在 5% 以上，机构资金对高弹性基建与次新股的风险偏好就很难彻底放开。</li>
+            </ul>
+          </div>
+          <div class="col-box">
+            <h4>可能在哪出意外</h4>
+            <ul>
+              <li><strong>行业情绪传导</strong>：下周四盘后博通（AVGO）发布财报，其对 AI 算力资本开支的表态会直接带动整个数据中心电力板块情绪波动。</li>
+              <li><strong>利率二次冲高风险</strong>：若美联储点阵图偏鹰把美债推向 5.15% 以上，高波动个股（如 FPS）仍可能面临无差别估值回撤。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">4. 建议原因分析</div>
+        <p style="margin:0;font-size:14.5px;">目前四家公司属于“好行业遇上高利率压估值”的错位期，且系统规则处于停用买入建议状态。下周重点不是看个股小消息，而是紧盯两件事：<strong>12 月 10 日美债收益率能否有效跌破 5%</strong>，以及<strong>同日博通（AVGO）财报能否继续给 AI 基建资本开支背书</strong>。</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- 底部折叠区：本周日程与待补数据 -->
+  <details>
+    <summary>▾ 本周日程与待补数据（点击展开 · 12 月 7 日 — 12 月 11 日 北京时间）</summary>
+    <table>
+      <thead>
+        <tr><th>时间（北京时间）</th><th>重要事件</th><th>对黄金 / 美股的意义</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>12 月 7 日（周一）</td><td>中国央行 11 月黄金储备数据（预计窗口）</td><td>验证央行结构性购金托底力度</td></tr>
+        <tr><td>12 月 9 日 02:00</td><td>美国 10 年期国债拍卖（$390 亿）</td><td>观察长债需求，防收益率意外冲高</td></tr>
+        <tr><td><strong>12 月 9 日 08:00</strong></td><td><strong>每日早间简报触发 T-1 专项计划</strong></td><td>自动输出《FOMC + 11 月通胀专项应对计划》</td></tr>
+        <tr><td><strong>12 月 10 日 03:00</strong></td><td><strong>美联储 FOMC 利率决议 + 点阵图 + 记者会</strong></td><td>本月第一胜负手（88% 计价加息 25bp）</td></tr>
+        <tr><td><strong>12 月 10 日 21:30</strong></td><td><strong>美国 11 月 CPI 与核心 CPI</strong></td><td>本月第二胜负手（市场预期环比 -0.1% / 核心 +0.2%）</td></tr>
+        <tr><td>12 月 10 日盘后</td><td>博通（AVGO）与 Adobe 财报</td><td>验证 AI 算力基建需求，影响 VRT/POWL/LGN/FPS 情绪</td></tr>
+        <tr><td>12 月 11 日 02:00</td><td>美国 30 年期国债拍卖（$220 亿）</td><td>本周 $1,190 亿国债发行收官</td></tr>
+      </tbody>
+    </table>
+  </details>
+
+  <div class="footer-note">
+    数据来源：Trading Economics、Securities.io、TreasuryDirect、Kalshi、Cleveland Fed、MacroMicro、SEC EDGAR
+  </div>
+</div>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-selected', 'false');
+  });
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
+}
+</script>
+</body>
+</html>
